@@ -1,0 +1,50 @@
+version: "3.8"
+
+services:
+  iroha-postgres:
+    image: postgres:14-alpine
+    container_name: loyalchain-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - iroha-network
+
+  iroha:
+    image: hyperledger/iroha:latest
+    container_name: loyalchain-iroha
+    depends_on:
+      - iroha-postgres
+    ports:
+      - "50051:50051"
+    environment:
+      KEY: node0
+      IROHA_POSTGRES_HOST: iroha-postgres
+      IROHA_POSTGRES_PORT: 5432
+      IROHA_POSTGRES_USER: postgres
+      IROHA_POSTGRES_PASSWORD: postgres
+    volumes:
+      - ./iroha-config:/opt/iroha_data
+      - block-store:/tmp/block_store
+    entrypoint: >
+      /bin/sh -c "
+        sleep 5 &&
+        irohad --config /opt/iroha_data/config.docker
+        --genesis_block /opt/iroha_data/genesis.block
+        --keypair_name /opt/iroha_data/node0
+        --overwrite_ledger
+      "
+    networks:
+      - iroha-network
+
+volumes:
+  postgres-data:
+  block-store:
+
+networks:
+  iroha-network:
+    driver: bridge
