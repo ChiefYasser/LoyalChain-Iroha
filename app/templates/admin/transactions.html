@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}All Transactions — LoyalChain{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 animate-in">
+    <div>
+        <h4 class="fw-bold mb-1">Transaction Explorer</h4>
+        <p class="text-muted mb-0">All blockchain transactions in the system</p>
+    </div>
+    <a href="{{ url_for('admin.export_transactions') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-download me-1"></i> Export CSV
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4 animate-in animate-in-delay-1">
+    <div class="card-body py-3">
+        <div class="d-flex flex-wrap gap-3 align-items-center">
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('admin.transactions', category='all', q=search) }}"
+                   class="filter-btn {% if category == 'all' %}active{% endif %}">All</a>
+                <a href="{{ url_for('admin.transactions', category='purchase', q=search) }}"
+                   class="filter-btn {% if category == 'purchase' %}active{% endif %}">Purchases</a>
+                <a href="{{ url_for('admin.transactions', category='reward', q=search) }}"
+                   class="filter-btn {% if category == 'reward' %}active{% endif %}">Rewards</a>
+                <a href="{{ url_for('admin.transactions', category='transfer', q=search) }}"
+                   class="filter-btn {% if category == 'transfer' %}active{% endif %}">Transfers</a>
+                <a href="{{ url_for('admin.transactions', category='redemption', q=search) }}"
+                   class="filter-btn {% if category == 'redemption' %}active{% endif %}">Redemptions</a>
+            </div>
+            <form class="d-flex ms-auto" style="max-width: 280px;">
+                <input type="hidden" name="category" value="{{ category }}">
+                <input type="text" name="q" class="form-control form-control-sm" placeholder="Search..."
+                       value="{{ search }}">
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Transactions Table -->
+<div class="card animate-in animate-in-delay-2">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in txs.items %}
+                <tr>
+                    <td class="text-muted">{{ tx.id }}</td>
+                    <td><code class="small">{{ tx.from_account }}</code></td>
+                    <td><code class="small">{{ tx.to_account }}</code></td>
+                    <td class="fw-semibold">{{ tx.amount }}</td>
+                    <td>
+                        <span class="badge bg-{{ tx.category_info.color }}-subtle text-{{ tx.category_info.color }} badge-category">
+                            {{ tx.category_info.label }}
+                        </span>
+                    </td>
+                    <td class="text-muted" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        {{ tx.description }}
+                    </td>
+                    <td class="text-muted small">{{ tx.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No transactions found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if txs.pages > 1 %}
+<nav class="mt-3">
+    <ul class="pagination justify-content-center">
+        {% if txs.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('admin.transactions', page=txs.prev_num, category=category, q=search) }}">&laquo;</a>
+        </li>
+        {% endif %}
+        {% for p in txs.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if p %}
+            <li class="page-item {% if p == txs.page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('admin.transactions', page=p, category=category, q=search) }}">{{ p }}</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        {% if txs.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('admin.transactions', page=txs.next_num, category=category, q=search) }}">&raquo;</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

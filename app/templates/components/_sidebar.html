@@ -1,0 +1,83 @@
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <h1><i class="bi bi-link-45deg"></i> LoyalChain</h1>
+        <small>Blockchain Loyalty</small>
+    </div>
+
+    <div class="sidebar-nav">
+        {% if current_user.is_authenticated %}
+
+            {% if current_user.role.value == 'admin' %}
+            <div class="nav-section">Administration</div>
+            <a class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}"
+               href="{{ url_for('admin.dashboard') }}">
+                <i class="bi bi-grid-1x2"></i> Dashboard
+            </a>
+            <a class="nav-link {% if request.endpoint == 'admin.users' %}active{% endif %}"
+               href="{{ url_for('admin.users') }}">
+                <i class="bi bi-people"></i> Users
+            </a>
+            <a class="nav-link {% if request.endpoint == 'admin.transactions' %}active{% endif %}"
+               href="{{ url_for('admin.transactions') }}">
+                <i class="bi bi-receipt"></i> Transactions
+            </a>
+            <a class="nav-link {% if request.endpoint == 'admin.issue_points' %}active{% endif %}"
+               href="{{ url_for('admin.issue_points') }}">
+                <i class="bi bi-plus-circle"></i> Issue Points
+            </a>
+            <a class="nav-link" href="{{ url_for('admin.export_transactions') }}">
+                <i class="bi bi-download"></i> Export CSV
+            </a>
+
+            {% elif current_user.role.value == 'merchant' %}
+            <div class="nav-section">Merchant Portal</div>
+            <a class="nav-link {% if request.endpoint == 'merchant.dashboard' %}active{% endif %}"
+               href="{{ url_for('merchant.dashboard') }}">
+                <i class="bi bi-grid-1x2"></i> Dashboard
+            </a>
+            <a class="nav-link {% if request.endpoint == 'merchant.issue_points' %}active{% endif %}"
+               href="{{ url_for('merchant.issue_points') }}">
+                <i class="bi bi-plus-circle"></i> Issue Points
+            </a>
+            <a class="nav-link {% if request.endpoint == 'merchant.customers' %}active{% endif %}"
+               href="{{ url_for('merchant.customers') }}">
+                <i class="bi bi-people"></i> My Customers
+            </a>
+
+            {% else %}
+            <div class="nav-section">Main Menu</div>
+            <a class="nav-link {% if request.endpoint == 'customer.dashboard' %}active{% endif %}"
+               href="{{ url_for('customer.dashboard') }}">
+                <i class="bi bi-grid-1x2"></i> Dashboard
+            </a>
+            <a class="nav-link {% if request.endpoint == 'customer.transfer' %}active{% endif %}"
+               href="{{ url_for('customer.transfer') }}">
+                <i class="bi bi-send"></i> Send Points
+            </a>
+            <a class="nav-link {% if request.endpoint == 'customer.history' %}active{% endif %}"
+               href="{{ url_for('customer.history') }}">
+                <i class="bi bi-clock-history"></i> History
+            </a>
+            {% endif %}
+
+        {% endif %}
+    </div>
+
+    {% if current_user.is_authenticated and current_user.role.value == 'customer' %}
+    <div class="sidebar-footer">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="tier-badge tier-{{ current_user.tier.value }}">
+                <i class="bi bi-award"></i> {{ current_user.tier.value|upper }}
+            </span>
+        </div>
+        <div class="tier-progress-bar" style="margin-top: 6px;">
+            <div class="tier-progress-fill" style="width: {{ current_user.tier_progress }}%"></div>
+        </div>
+        {% if current_user.next_tier %}
+        <small style="color: var(--sidebar-text); font-size: 0.7rem;">
+            {{ current_user.points_to_next_tier }} pts to {{ current_user.next_tier.value|capitalize }}
+        </small>
+        {% endif %}
+    </div>
+    {% endif %}
+</nav>

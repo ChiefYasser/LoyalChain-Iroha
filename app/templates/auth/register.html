@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — LoyalChain</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-card animate-in" style="max-width: 500px;">
+            <div class="auth-header">
+                <i class="bi bi-link-45deg" style="font-size: 2.5rem;"></i>
+                <h2>Join LoyalChain</h2>
+                <p>Create your blockchain-powered loyalty account</p>
+            </div>
+
+            <div class="auth-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} py-2 px-3" style="font-size: 0.875rem; border-radius: 8px;">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                {% endwith %}
+
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="form-floating">
+                        <input type="text" class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                               id="username" name="username" placeholder="Username"
+                               value="{{ form.username.data or '' }}">
+                        <label for="username"><i class="bi bi-person me-1"></i> Username</label>
+                        {% for error in form.username.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-floating">
+                        <input type="email" class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                               id="email" name="email" placeholder="Email"
+                               value="{{ form.email.data or '' }}">
+                        <label for="email"><i class="bi bi-envelope me-1"></i> Email</label>
+                        {% for error in form.email.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="password" class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                                       id="password" name="password" placeholder="Password">
+                                <label for="password"><i class="bi bi-lock me-1"></i> Password</label>
+                                {% for error in form.password.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="password" class="form-control {% if form.confirm_password.errors %}is-invalid{% endif %}"
+                                       id="confirm_password" name="confirm_password" placeholder="Confirm">
+                                <label for="confirm_password"><i class="bi bi-lock-fill me-1"></i> Confirm</label>
+                                {% for error in form.confirm_password.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 mt-3">
+                        <label class="form-label fw-semibold" style="font-size: 0.875rem;">Account Type</label>
+                        <div class="d-flex gap-2">
+                            <div class="form-check flex-fill">
+                                <input class="form-check-input" type="radio" name="role" id="roleCustomer"
+                                       value="customer" {% if not form.role.data or form.role.data == 'customer' %}checked{% endif %}
+                                       onchange="toggleMerchant()">
+                                <label class="form-check-label" for="roleCustomer">
+                                    <i class="bi bi-person text-success"></i> Customer
+                                </label>
+                            </div>
+                            <div class="form-check flex-fill">
+                                <input class="form-check-input" type="radio" name="role" id="roleMerchant"
+                                       value="merchant" {% if form.role.data == 'merchant' %}checked{% endif %}
+                                       onchange="toggleMerchant()">
+                                <label class="form-check-label" for="roleMerchant">
+                                    <i class="bi bi-shop" style="color: var(--accent-primary);"></i> Merchant
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-floating mb-3" id="merchantField"
+                         style="display: {% if form.role.data == 'merchant' %}block{% else %}none{% endif %};">
+                        <input type="text" class="form-control" id="merchant_name" name="merchant_name"
+                               placeholder="Business Name" value="{{ form.merchant_name.data or '' }}">
+                        <label for="merchant_name"><i class="bi bi-building me-1"></i> Business Name</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-rocket-takeoff me-1"></i> Create Account
+                    </button>
+                </form>
+            </div>
+
+            <div class="auth-footer">
+                Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function toggleMerchant() {
+        const el = document.getElementById('merchantField');
+        const radio = document.getElementById('roleMerchant');
+        el.style.display = radio.checked ? 'block' : 'none';
+    }
+    </script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

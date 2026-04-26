@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% from "components/_stats_card.html" import stats_card %}
+
+{% block title %}Admin Dashboard — LoyalChain{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 animate-in">
+    <div>
+        <h4 class="fw-bold mb-1">System Dashboard</h4>
+        <span class="badge-role admin">Administrator</span>
+    </div>
+    <a href="{{ url_for('admin.issue_points') }}" class="btn bg-gradient-accent text-white px-4">
+        <i class="bi bi-plus-circle me-1"></i> Issue Points
+    </a>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl animate-in animate-in-delay-1">
+        {{ stats_card("Total Users", total_users, "people", "accent-gradient") }}
+    </div>
+    <div class="col-6 col-xl animate-in animate-in-delay-2">
+        {{ stats_card("Merchants", total_merchants, "shop", "accent-info") }}
+    </div>
+    <div class="col-6 col-xl animate-in animate-in-delay-3">
+        {{ stats_card("Customers", total_customers, "person", "accent-success") }}
+    </div>
+    <div class="col-6 col-xl animate-in animate-in-delay-4">
+        {{ stats_card("Transactions", total_txs, "receipt", "accent-warning") }}
+    </div>
+    <div class="col-12 col-xl animate-in animate-in-delay-4">
+        {{ stats_card("Points in Circulation", total_circulation, "coin", "accent-danger") }}
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8 animate-in animate-in-delay-2">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-graph-up me-2"></i>Transaction Volume</span>
+            </div>
+            <div class="chart-container" style="height: 300px;">
+                <canvas id="volumeChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 animate-in animate-in-delay-3">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-pie-chart me-2"></i>Categories
+            </div>
+            <div class="chart-container" style="height: 300px;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6 animate-in animate-in-delay-3">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-trophy me-2"></i>Top Users by Points Earned
+            </div>
+            <div class="chart-container" style="height: 260px;">
+                <canvas id="topUsersChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6 animate-in animate-in-delay-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-person-plus me-2"></i>Recent Users</span>
+                <a href="{{ url_for('admin.users') }}" class="btn btn-sm" style="color: var(--accent-primary);">
+                    View All <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in recent_users %}
+                        <tr>
+                            <td class="fw-semibold">{{ user.username }}</td>
+                            <td><span class="badge-role {{ user.role.value }}">{{ user.role.value }}</span></td>
+                            <td class="text-muted small">{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="card animate-in animate-in-delay-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history me-2"></i>Recent Transactions</span>
+        <a href="{{ url_for('admin.transactions') }}" class="btn btn-sm" style="color: var(--accent-primary);">
+            View All <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in recent_txs %}
+                <tr>
+                    <td>{{ tx.from_account }}</td>
+                    <td>{{ tx.to_account }}</td>
+                    <td class="fw-semibold">{{ tx.amount }}</td>
+                    <td>
+                        <span class="badge bg-{{ tx.category_info.color }}-subtle text-{{ tx.category_info.color }} badge-category">
+                            {{ tx.category_info.label }}
+                        </span>
+                    </td>
+                    <td class="text-muted small">{{ tx.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No transactions yet</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    initVolumeChart("volumeChart", "/api/chart/volume?days=30");
+    initCategoryChart("categoryChart", "/api/chart/categories");
+    initTopUsersChart("topUsersChart", "/api/chart/top-users?limit=10");
+</script>
+{% endblock %}

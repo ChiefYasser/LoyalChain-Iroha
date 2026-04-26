@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Issue Points (Admin) — LoyalChain{% endblock %}
+
+{% block content %}
+<div class="mb-4 animate-in">
+    <h4 class="fw-bold mb-1">Issue Points</h4>
+    <p class="text-muted mb-0">Mint and distribute loyalty points to any user</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7 animate-in animate-in-delay-1">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-plus-circle me-2"></i>Issue Details
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.issue_points') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Recipient</label>
+                        <select name="account_id" class="form-select" required>
+                            <option value="">Select user...</option>
+                            {% for user in users %}
+                            <option value="{{ user.iroha_account_id }}">
+                                {{ user.username }} — {{ user.role.value }} ({{ user.iroha_account_id }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Points Amount</label>
+                        <input type="number" name="amount" class="form-control" min="1" placeholder="Enter amount" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Category</label>
+                        <select name="category" class="form-select">
+                            <option value="reward">Reward / Bonus</option>
+                            <option value="purchase">Purchase</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Description</label>
+                        <input type="text" name="description" class="form-control" placeholder="e.g., Welcome bonus for new user" value="Admin issued points">
+                    </div>
+
+                    <button type="submit" class="btn bg-gradient-accent text-white px-4">
+                        <i class="bi bi-check-circle me-1"></i> Issue Points
+                    </button>
+                    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5 animate-in animate-in-delay-2">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="fw-semibold mb-3"><i class="bi bi-info-circle me-1"></i> About Issuing</h6>
+                <ul class="text-muted small mb-0" style="line-height: 1.8;">
+                    <li>Points are <strong>minted</strong> (created) on the blockchain</li>
+                    <li>They are first added to admin balance, then transferred</li>
+                    <li>This is an <strong>atomic transaction</strong> — both steps succeed or fail together</li>
+                    <li>The recipient's <strong>tier</strong> is automatically updated</li>
+                    <li>All operations are logged immutably on <strong>Hyperledger Iroha</strong></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

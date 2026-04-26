@@ -1,3 +1,13 @@
+setuptools
+protobuf>=4.21,<5
+grpcio>=1.59
+grpcio-tools>=1.59
+pynacl>=1.4.0
 iroha>=1.4.0
 flask>=3.0.0
 python-dotenv>=1.0.0
+flask-sqlalchemy>=3.1.0
+flask-login>=0.6.3
+flask-wtf>=1.2.0
+email-validator>=2.0.0
+qrcode[pil]>=7.4

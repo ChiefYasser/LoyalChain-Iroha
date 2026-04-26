@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Send Points — LoyalChain{% endblock %}
+
+{% block content %}
+<div class="mb-4 animate-in">
+    <h4 class="fw-bold mb-1">Send Points</h4>
+    <p class="text-muted mb-0">Transfer loyalty points to another user</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7 animate-in animate-in-delay-1">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-send me-2"></i>Transfer Details
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('customer.transfer') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Recipient</label>
+                        <select name="dest_account" class="form-select" required>
+                            <option value="">Select recipient...</option>
+                            {% for user in users %}
+                            <option value="{{ user.iroha_account_id }}">
+                                {{ user.username }} ({{ user.iroha_account_id }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Amount</label>
+                        <input type="number" name="amount" class="form-control" min="1" placeholder="Enter amount" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Category</label>
+                        <select name="category" class="form-select">
+                            <option value="transfer">Transfer</option>
+                            <option value="redemption">Redemption</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Description <span class="text-muted fw-normal">(optional)</span></label>
+                        <input type="text" name="description" class="form-control" placeholder="e.g., Thanks for the coffee!">
+                    </div>
+
+                    <button type="submit" class="btn bg-gradient-accent text-white px-4">
+                        <i class="bi bi-send me-1"></i> Send Points
+                    </button>
+                    <a href="{{ url_for('customer.dashboard') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5 animate-in animate-in-delay-2">
+        <div class="card mb-3">
+            <div class="card-body text-center py-4">
+                <p class="stats-label">Your Balance</p>
+                <div class="balance-display" style="font-size: 2.5rem;">
+                    {% set balance = namespace(val=0) %}
+                    {{ balance.val }}
+                </div>
+                <small class="text-muted">Available to send</small>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h6 class="fw-semibold mb-3"><i class="bi bi-info-circle me-1"></i> How it works</h6>
+                <ul class="text-muted small mb-0" style="line-height: 1.8;">
+                    <li>Points are transferred on the <strong>Hyperledger Iroha</strong> blockchain</li>
+                    <li>Every transaction is <strong>immutable</strong> and traceable</li>
+                    <li>The transaction is signed with <strong>your private key</strong></li>
+                    <li>Transfers are <strong>instant</strong> once committed to the ledger</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

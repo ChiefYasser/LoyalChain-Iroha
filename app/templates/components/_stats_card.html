@@ -1,0 +1,18 @@
+{% macro stats_card(label, value, icon, accent='', subtitle='', counter=true) %}
+<div class="card stats-card {{ accent }} animate-in">
+    <div class="card-body">
+        <div class="stats-icon bg-opacity-10">
+            <i class="bi bi-{{ icon }}" style="color: var(--accent-primary);"></i>
+        </div>
+        <p class="stats-label mb-1">{{ label }}</p>
+        {% if counter %}
+        <div class="stats-value" data-counter="{{ value }}">0</div>
+        {% else %}
+        <div class="stats-value">{{ value }}</div>
+        {% endif %}
+        {% if subtitle %}
+        <small class="text-muted">{{ subtitle }}</small>
+        {% endif %}
+    </div>
+</div>
+{% endmacro %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}User Management — LoyalChain{% endblock %}
+
+{% block content %}
+<div class="mb-4 animate-in">
+    <h4 class="fw-bold mb-1">User Management</h4>
+    <p class="text-muted mb-0">Manage all registered accounts</p>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4 animate-in animate-in-delay-1">
+    <div class="card-body py-3">
+        <div class="d-flex flex-wrap gap-3 align-items-center">
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('admin.users', role='all', q=search) }}"
+                   class="filter-btn {% if role_filter == 'all' %}active{% endif %}">All</a>
+                <a href="{{ url_for('admin.users', role='admin', q=search) }}"
+                   class="filter-btn {% if role_filter == 'admin' %}active{% endif %}">Admins</a>
+                <a href="{{ url_for('admin.users', role='merchant', q=search) }}"
+                   class="filter-btn {% if role_filter == 'merchant' %}active{% endif %}">Merchants</a>
+                <a href="{{ url_for('admin.users', role='customer', q=search) }}"
+                   class="filter-btn {% if role_filter == 'customer' %}active{% endif %}">Customers</a>
+            </div>
+            <form class="d-flex ms-auto" style="max-width: 280px;">
+                <input type="hidden" name="role" value="{{ role_filter }}">
+                <input type="text" name="q" class="form-control form-control-sm" placeholder="Search users..."
+                       value="{{ search }}">
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="card animate-in animate-in-delay-2">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Iroha Account</th>
+                    <th>Earned</th>
+                    <th>Tier</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td class="fw-semibold">{{ user.username }}</td>
+                    <td class="text-muted small">{{ user.email }}</td>
+                    <td><span class="badge-role {{ user.role.value }}">{{ user.role.value }}</span></td>
+                    <td><code class="small">{{ user.iroha_account_id }}</code></td>
+                    <td class="fw-semibold">{{ user.total_earned }}</td>
+                    <td>
+                        <span class="tier-badge tier-{{ user.tier.value }}" style="font-size: 0.65rem;">
+                            {{ user.tier.value|upper }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if user.is_active %}
+                            <span class="badge bg-success-subtle text-success badge-category">Active</span>
+                        {% else %}
+                            <span class="badge bg-danger-subtle text-danger badge-category">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-muted small">{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                <i class="bi bi-gear"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <form method="POST" action="{{ url_for('admin.change_role', user_id=user.id) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        {% if user.role.value != 'customer' %}
+                                        <button name="role" value="customer" class="dropdown-item">
+                                            <i class="bi bi-person me-1"></i> Set Customer
+                                        </button>
+                                        {% endif %}
+                                        {% if user.role.value != 'merchant' %}
+                                        <button name="role" value="merchant" class="dropdown-item">
+                                            <i class="bi bi-shop me-1"></i> Set Merchant
+                                        </button>
+                                        {% endif %}
+                                        {% if user.role.value != 'admin' %}
+                                        <button name="role" value="admin" class="dropdown-item">
+                                            <i class="bi bi-shield me-1"></i> Set Admin
+                                        </button>
+                                        {% endif %}
+                                    </form>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="POST" action="{{ url_for('admin.toggle_user', user_id=user.id) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="dropdown-item {% if user.is_active %}text-danger{% else %}text-success{% endif %}">
+                                            {% if user.is_active %}
+                                                <i class="bi bi-x-circle me-1"></i> Deactivate
+                                            {% else %}
+                                                <i class="bi bi-check-circle me-1"></i> Activate
+                                            {% endif %}
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" class="text-center text-muted py-4">No users found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

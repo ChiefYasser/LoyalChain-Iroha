@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% from "components/_stats_card.html" import stats_card %}
+
+{% block title %}Dashboard — LoyalChain{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="d-flex justify-content-between align-items-center mb-4 animate-in">
+    <div>
+        <h4 class="fw-bold mb-1">Welcome back, {{ current_user.username }}</h4>
+        <span class="tier-badge tier-{{ current_user.tier.value }}">
+            <i class="bi bi-award"></i> {{ current_user.tier.value|upper }} MEMBER
+        </span>
+    </div>
+    <a href="{{ url_for('customer.transfer') }}" class="btn bg-gradient-accent text-white px-4">
+        <i class="bi bi-send me-1"></i> Send Points
+    </a>
+</div>
+
+<!-- Tier Progress -->
+{% if current_user.next_tier %}
+<div class="tier-progress-container mb-4 animate-in animate-in-delay-1">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <small class="fw-semibold" style="color: var(--text-secondary);">Progress to {{ current_user.next_tier.value|capitalize }}</small>
+        <small class="fw-semibold" style="color: var(--accent-primary);">{{ current_user.tier_progress }}%</small>
+    </div>
+    <div class="tier-progress-bar">
+        <div class="tier-progress-fill" style="width: {{ current_user.tier_progress }}%"></div>
+    </div>
+    <small class="text-muted mt-1 d-block">{{ current_user.points_to_next_tier }} points to {{ current_user.next_tier.value|capitalize }}</small>
+</div>
+{% endif %}
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3 animate-in animate-in-delay-1">
+        {{ stats_card("Current Balance", balance, "wallet2", "accent-gradient") }}
+    </div>
+    <div class="col-sm-6 col-xl-3 animate-in animate-in-delay-2">
+        {{ stats_card("Total Earned", total_earned, "graph-up-arrow", "accent-success") }}
+    </div>
+    <div class="col-sm-6 col-xl-3 animate-in animate-in-delay-3">
+        {{ stats_card("Total Spent", total_spent, "graph-down-arrow", "accent-danger") }}
+    </div>
+    <div class="col-sm-6 col-xl-3 animate-in animate-in-delay-4">
+        {{ stats_card("Transactions", tx_count, "receipt", "accent-info") }}
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8 animate-in animate-in-delay-2">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-graph-up me-2"></i>Balance History</span>
+            </div>
+            <div class="chart-container" style="height: 280px;">
+                <canvas id="balanceChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 animate-in animate-in-delay-3">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-pie-chart me-2"></i>Categories
+            </div>
+            <div class="chart-container" style="height: 280px;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Row: Transactions + QR -->
+<div class="row g-3">
+    <div class="col-lg-8 animate-in animate-in-delay-3">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history me-2"></i>Recent Transactions</span>
+                <a href="{{ url_for('customer.history') }}" class="btn btn-sm" style="color: var(--accent-primary);">
+                    View All <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>From / To</th>
+                            <th>Amount</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in recent_txs %}
+                        <tr>
+                            <td>
+                                {% if tx.to_account == current_user.iroha_account_id %}
+                                    <span class="tx-in"><i class="bi bi-arrow-down-left"></i> IN</span>
+                                {% else %}
+                                    <span class="tx-out"><i class="bi bi-arrow-up-right"></i> OUT</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if tx.to_account == current_user.iroha_account_id %}
+                                    {{ tx.from_account }}
+                                {% else %}
+                                    {{ tx.to_account }}
+                                {% endif %}
+                            </td>
+                            <td class="fw-semibold">{{ tx.amount }}</td>
+                            <td>
+                                <span class="badge bg-{{ tx.category_info.color }}-subtle text-{{ tx.category_info.color }} badge-category">
+                                    {{ tx.category_info.label }}
+                                </span>
+                            </td>
+                            <td class="text-muted" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                {{ tx.description }}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No transactions yet</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 animate-in animate-in-delay-4">
+        <div class="card qr-card">
+            <div class="card-header">
+                <i class="bi bi-qr-code me-2"></i>Your QR Code
+            </div>
+            <div class="card-body">
+                {% if qr_data %}
+                <img src="data:image/png;base64,{{ qr_data }}" alt="QR Code" class="mb-3">
+                {% else %}
+                <div class="py-4">
+                    <i class="bi bi-qr-code" style="font-size: 4rem; color: var(--text-muted);"></i>
+                </div>
+                {% endif %}
+                <p class="text-muted small mb-1">Share to receive points</p>
+                <code style="font-size: 0.75rem;">{{ current_user.iroha_account_id }}</code>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    initBalanceChart("balanceChart", "/api/chart/balance-history/{{ current_user.iroha_account_id }}?days=30");
+    initCategoryChart("categoryChart", "/api/chart/categories");
+</script>
+{% endblock %}
